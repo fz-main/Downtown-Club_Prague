@@ -1,0 +1,720 @@
+```html
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Downtown Club Prague</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Montserrat:wght@300;400;600;700&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & BASE ===== */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+body{font-family:'Montserrat',sans-serif;background:#0a0a0a;color:#fff;overflow-x:hidden;line-height:1.6}
+a{text-decoration:none;color:inherit}
+ul{list-style:none}
+img{max-width:100%;display:block}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar{width:12px}
+::-webkit-scrollbar-track{background:rgba(255,255,255,.05)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ff2d55,#d4af37);border-radius:6px;border:3px solid #0a0a0a}
+
+/* ===== ANIMATED BACKGROUND PARTICLES ===== */
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;opacity:0.6;pointer-events:none}
+
+/* ===== GROOVY CURSOR ===== */
+.cursor-effect{position:fixed;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,45,85,.15) 10%, rgba(212,175,55,.2) 40%, transparent 70%);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);filter:blur(30px);opacity:0;transition:opacity .6s ease-out,transform .6s ease-out}
+.cursor-effect.visible{opacity:1}
+
+/* ===== INTRO / OPENING ANIMATION ===== */
+.intro-overlay{position:fixed;top:0;left:0;width:100%;height:100%;z-index:10000;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a0a1e 0%,#0d0d0d 50%,#1a0a1e 100%);overflow:hidden}
+.intro-content{text-align:center;animation:introFade 1.5s cubic-bezier(0.77,0,0.175,1) 0.5s forwards}
+.intro-content h1{font-family:'Russo One',sans-serif;font-size:clamp(3rem,8vw,7rem);letter-spacing:10px;background:linear-gradient(135deg,#d4af37,#ff2d55);background-clip:text;color:transparent;animation:pulseColor 4s ease infinite, flicker 5s linear infinite;text-shadow:0 0 5px rgba(212,175,55,.5),0 0 15px rgba(255,45,85,.3)}
+.intro-content p{font-family:'Montserrat',sans-serif;font-size:clamp(1rem,2.5vw,1.4rem);color:#ccc;margin-top:15px;opacity:0;animation:fadeUpText 1s ease 1.2s forwards;letter-spacing:3px}
+.intro-enter-btn{margin-top:40px;padding:18px 60px;border:none;background:linear-gradient(90deg,#ff2d55,#d4af37);color:#fff;font-family:'Montserrat',sans-serif;font-size:1rem;font-weight:700;letter-spacing:5px;text-transform:uppercase;cursor:pointer;position:relative;overflow:hidden;transition:all .4s ease;opacity:0;animation:fadeUpBtn 1s ease 1.5s forwards;border-radius:50px;box-shadow:0 10px 30px rgba(255,45,85,.4)}
+.intro-enter-btn:hover{transform:translateY(-5px);box-shadow:0 15px 40px rgba(212,175,55,.5)}
+.intro-enter-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:rgba(255,255,255,.2);transition:left .5s}
+.intro-enter-btn:hover::before{left:100%}
+.intro-overlay.hidden{pointer-events:none;opacity:0;transition:opacity .8s ease-out}
+
+@keyframes introFade{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@keyframes pulseColor{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes flicker{5%,15%,25%,35%,45%,55%,65%,75%,85%,95%{opacity:1}10%,20%,30%,40%,50%,60%,70%,80%,90%,100%{opacity:0.7}}
+@keyframes fadeUpText{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUpBtn{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+@keyframes neonGlow{0%{text-shadow:0 0 5px rgba(212,175,55,.5),0 0 15px rgba(255,45,85,.3)}50%{text-shadow:0 0 10px rgba(212,175,55,.8),0 0 30px rgba(255,45,85,.6)}100%{text-shadow:0 0 5px rgba(212,175,55,.5),0 0 15px rgba(255,45,85,.3)}}
+
+/* ===== NAVBAR ===== */
+.navbar{position:fixed;top:0;left:0;width:100%;padding:20px 5%;display:flex;align-items:center;justify-content:space-between;z-index:999;background:rgba(10,10,10,.8);backdrop-filter:blur(25px);border-bottom:1px solid rgba(255,45,85,.1);transition:all .4s ease}
+.navbar.scrolled{padding:15px 5%;background:rgba(10,10,10,.95);box-shadow:0 5px 20px rgba(0,0,0,.5)}
+.nav-logo{font-family:'Russo One',sans-serif;font-size:clamp(1.5rem,4vw,2.2rem);background:linear-gradient(90deg,#ff2d55,#d4af37);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:2px}
+.nav-links{display:flex;gap:25px;align-items:center}
+.nav-links a{font-size:.9rem;letter-spacing:2px;text-transform:uppercase;color:#ccc;position:relative;transition:color .3s}
+.nav-links a::after{content:'';position:absolute;bottom:-5px;left:0;width:0;height:3px;background:linear-gradient(90deg,#ff2d55,#d4af37);transition:width .3s ease-out}
+.nav-links a:hover{color:#fff}
+.nav-links a:hover::after{width:100%}
+
+/* Language Switcher */
+.lang-switcher{display:flex;gap:8px;margin-left:20px}
+.lang-btn{padding:5px 12px;border:1px solid rgba(255,45,85,.4);background:transparent;color:#bbb;font-size:.75rem;cursor:pointer;transition:all .3s;border-radius:3px;font-family:'Montserrat',sans-serif;letter-spacing:1px}
+.lang-btn:hover,.lang-btn.active{background:linear-gradient(90deg,#ff2d55,#d4af37);color:#fff;border-color:transparent}
+
+/* Hamburger */
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;z-index:1001;padding:5px}
+.hamburger span{width:28px;height:3px;background:linear-gradient(90deg,#ff2d55,#d4af37);transition:all .4s ease-out}
+.hamburger.active span:nth-child(1){transform:rotate(45deg) translate(6px,6px)}
+.hamburger.active span:nth-child(2){opacity:0}
+.hamburger.active span:nth-child(3){transform:rotate(-45deg) translate(6px,-6px)}
+
+/* Mobile Menu */
+.mobile-menu{position:fixed;top:0;left:0;width:100%;height:100vh;background:rgba(10,10,10,.98);z-index:998;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:35px;transform:translateX(100%);transition:transform .6s cubic-bezier(0.77,0,0.175,1)}
+.mobile-menu.active{transform:translateX(0)}
+.mobile-menu a{font-size:1.7rem;letter-spacing:3px;text-transform:uppercase;color:#ccc;position:relative;transition:color .3s}
+.mobile-menu a::after{content:'';position:absolute;bottom:-5px;left:0;width:0;height:3px;background:linear-gradient(90deg,#ff2d55,#d4af37);transition:width .3s ease-out}
+.mobile-menu a:hover{color:#fff}
+.mobile-menu a:hover::after{width:100%}
+.mobile-lang{display:flex;gap:10px;margin-top:30px}
+
+/* ===== SECTIONS ===== */
+section{position:relative;z-index:1;padding:140px 5% 100px}
+.section-title{text-align:center;margin-bottom:70px}
+.section-title h2{font-family:'Orbitron',sans-serif;font-size:clamp(2rem,4.5vw,3.5rem);font-weight:900;background:linear-gradient(135deg,#d4af37,#ff2d55);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:3px;animation:neonGlow 5s infinite alternate}
+.section-title p{color:#aaa;margin-top:15px;font-size:1.1rem;letter-spacing:2px}
+.section-title .line{width:100px;height:4px;background:linear-gradient(90deg,#ff2d55,#d4af37);margin:25px auto 0;border-radius:5px}
+
+/* ===== HERO ===== */
+.hero{min-height:95vh;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;padding-top:100px}
+.hero-bg{position:absolute;top:0;left:0;width:100%;height:100%;background:url('data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==') no-repeat center/cover; /* Placeholder for potential background image */
+background:linear-gradient(180deg,rgba(10,0,15,.9),rgba(10,10,10,.8)), url('data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=='); /* Dark gradient */
+z-index:0}
+.hero-content{position:relative;z-index:2;max-width:900px;opacity:0;animation:heroFadeIn 1.5s cubic-bezier(0.77,0,0.175,1) 1s forwards}
+.hero-content h1{font-family:'Orbitron',sans-serif;font-size:clamp(2.5rem,7vw,4.5rem);font-weight:900;line-height:1.1;margin-bottom:15px;text-shadow:0 0 10px rgba(255,45,85,.5)}
+.hero-content h1 span{display:block;font-family:'Russo One',sans-serif;font-weight:400;font-size:clamp(1.5rem,5vw,2.5rem);background:linear-gradient(135deg,#d4af37,#ff2d55);background-clip:text;-webkit-text-fill-color:transparent;animation:pulseColor 4s ease infinite}
+.hero-content p{font-size:clamp(1.1rem,2.2vw,1.3rem);color:#bbb;max-width:700px;margin:20px auto 40px;line-height:1.8;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.hero-cta{display:inline-flex;gap:25px;flex-wrap:wrap;justify-content:center}
+.btn-primary{padding:18px 50px;background:linear-gradient(90deg,#ff2d55,#d4af37);color:#fff;font-weight:700;letter-spacing:4px;text-transform:uppercase;font-size:.9rem;border-radius:50px;transition:all .4s ease;position:relative;overflow:hidden;border:none;cursor:pointer;box-shadow:0 10px 30px rgba(255,45,85,.4)}
+.btn-primary:hover{transform:translateY(-6px);box-shadow:0 15px 40px rgba(212,175,55,.5)}
+.btn-primary::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:rgba(255,255,255,.2);transition:left .5s}
+.btn-primary:hover::before{left:100%}
+.btn-outline{padding:18px 50px;border:2px solid #ff2d55;background:transparent;color:#ff2d55;font-weight:700;letter-spacing:4px;text-transform:uppercase;font-size:.9rem;font-family:'Montserrat',sans-serif;border-radius:50px;transition:all .4s ease;cursor:pointer}
+.btn-outline:hover{background:linear-gradient(90deg,#ff2d55,#d4af37);color:#fff;border-color:transparent;transform:translateY(-6px);box-shadow:0 15px 40px rgba(255,45,85,.3)}
+
+/* Floating shapes for depth */
+.float-shape{position:absolute;border-radius:50%;opacity:.08;animation:floatShape 25s ease-in-out infinite}
+.float-shape:nth-child(1){width:350px;height:350px;background:#ff2d55;top:-50px;left:calc(50% - 175px);animation-delay:-8s}
+.float-shape:nth-child(2){width:250px;height:250px;background:#d4af37;bottom:-100px;right:-50px;animation-delay:-16s}
+.float-shape:nth-child(3){width:180px;height:180px;background:rgba(255,45,85,.7);top:40%;left:10%;animation-delay:-24s}
+@keyframes floatShape{0%,100%{transform:translate(0,0) rotate(0deg)}25%{transform:translate(40px,-60px) rotate(70deg)}50%{transform:translate(-30px,20px) rotate(160deg)}75%{transform:translate(20px,40px) rotate(250deg)}}
+
+/* ===== ADVANTAGES ===== */
+.advantages{background:linear-gradient(180deg, rgba(10,10,10,.9), rgba(15,10,15,.95))}
+.adv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:40px;max-width:1200px;margin:0 auto}
+.adv-card{background:rgba(20,15,30,.7);border:1px solid rgba(255,45,85,.1);border-radius:20px;padding:40px 30px;text-align:center;transition:all .5s cubic-bezier(.23,1,.32,1);position:relative;overflow:hidden;backdrop-filter:blur(10px)}
+.adv-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,rgba(212,175,55,.05),rgba(255,45,85,.05));opacity:0;transition:opacity .5s ease}
+.adv-card:hover{transform:translateY(-15px) scale(1.03);border-color:rgba(255,45,85,.4);box-shadow:0 30px 70px rgba(0,0,0,.6)}
+.adv-card:hover::before{opacity:1}
+.adv-card .icon{font-size:3.5rem;margin-bottom:25px;display:inline-block;background:linear-gradient(90deg,#ff2d55,#d4af37);-webkit-background-clip:text;-webkit-text-fill-color:transparent;transition:transform .5s ease-out}
+.adv-card:hover .icon{transform:scale(1.2) rotate(15deg)}
+.adv-card h3{font-family:'Orbitron',sans-serif;font-size:1.5rem;color:#fff;margin-bottom:15px;letter-spacing:1px;text-shadow:0 0 8px rgba(212,175,55,.5)}
+.adv-card p{color:#bbb;line-height:1.8;font-size:1rem}
+
+/* ===== SERVICES ===== */
+.services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:35px;max-width:1200px;margin:0 auto}
+.service-card{position:relative;border-radius:25px;overflow:hidden;min-height:400px;cursor:pointer;transition:all .5s cubic-bezier(.23,1,.32,1);backdrop-filter:blur(15px);border:1px solid rgba(212,175,55,.08)}
+.service-card:hover{transform:translateY(-10px) scale(1.02);box-shadow:0 25px 60px rgba(255,45,85,.2);border-color:rgba(255,45,85,.4)}
+.service-card-bg{position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(180deg,rgba(5,2,10,.3) 0%,rgba(15,10,25,.9) 100%);z-index:1;transition:transform .5s}
+.service-card:hover .service-card-bg{transform:scale(1.05)}
+.service-card-inner{position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#251030,#150a20);z-index:0}
+.service-card-content{position:relative;z-index:2;padding:40px 30px;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.service-card .num{font-family:'Orbitron',sans-serif;font-size:6rem;font-weight:900;position:absolute;bottom:20px;right:30px;z-index:2;opacity:.06;background:linear-gradient(90deg,#ff2d55,#d4af37);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.service-card h3{font-family:'Orbitron',sans-serif;font-size:1.7rem;color:#fff;margin-bottom:12px;transition:transform .4s ease-out;text-shadow:0 0 8px rgba(212,175,55,.5)}
+.service-card p{color:#bbb;line-height:1.7;font-size:.95rem;opacity:0;transform:translateY(20px);transition:all .4s ease-out}
+.service-card:hover h3{transform:translateX(10px)}
+.service-card:hover p{opacity:1;transform:translateY(0)}
+.service-card::after{content:'';position:absolute;bottom:0;left:0;width:0;height:4px;background:linear-gradient(90deg,#ff2d55,#d4af37);z-index:3;transition:width .5s ease-out}
+.service-card:hover::after{width:100%}
+.service-icon{font-size:3rem;margin-bottom:18px;color:transparent;background:linear-gradient(90deg,#ff2d55,#d4af37);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+/* ===== ASSORTMENT ===== */
+.assortment{background:rgba(10,10,10,.9);}
+.assort-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:30px;max-width:1200px;margin:0 auto}
+.assort-card{background:linear-gradient(135deg,rgba(30,20,40,.9),rgba(20,15,35,.95));border:1px solid rgba(212,175,55,.1);border-radius:18px;overflow:hidden;transition:all .5s ease-out;position:relative;cursor:pointer}
+.assort-card:hover{transform:translateY(-10px) scale(1.04);border-color:rgba(212,175,55,.4);box-shadow:0 20px 50px rgba(0,0,0,.7)}
+.assort-card-img{height:220px;background:linear-gradient(135deg,#2a1535,#3a204a);display:flex;align-items:center;justify-content:center;font-size:4rem;position:relative;overflow:hidden}
+.assort-card-img::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:conic-gradient(from 0deg,transparent,rgba(212,175,55,.1),transparent,rgba(255,45,85,.1),transparent);animation:rotateBg 8s linear infinite reverse;opacity:0.5;transition:opacity .5s ease}
+.assort-card:hover .assort-card-img::before{opacity:1;animation-play-state:running}
+@keyframes rotateBg{to{transform:rotate(360deg)}}
+.assort-card-body{padding:30px;background:rgba(15,10,25,.95)}
+.assort-card-body h3{font-family:'Orbitron',sans-serif;font-size:1.25rem;color:#fff;margin-bottom:10px;letter-spacing:0.5px;text-shadow:0 0 5px rgba(212,175,55,.4)}
+.assort-card-body p{color:#bbb;font-size:.95rem;line-height:1.7}
+
+/* ===== INFO / CONTACT ===== */
+.info-section{padding-bottom:0;background:linear-gradient(180deg, rgba(15,10,15,.95), rgba(10,10,10,.9))}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:30px;max-width:1200px;margin:0 auto 70px}
+.info-card{background:rgba(20,15,30,.7);border:1px solid rgba(212,175,55,.1);border-radius:18px;padding:35px 30px;transition:all .4s ease-out;backdrop-filter:blur(10px)}
+.info-card:hover{border-color:rgba(255,45,85,.4);transform:translateY(-8px);box-shadow:0 15px 40px rgba(0,0,0,.5)}
+.info-card h3{font-family:'Orbitron',sans-serif;color:#fff;font-size:1.4rem;margin-bottom:18px;display:flex;align-items:center;gap:15px;letter-spacing:0.5px;text-shadow:0 0 6px rgba(212,175,55,.5)}
+.info-card p,.info-card li{color:#bbb;line-height:2;font-size:.95rem}
+.info-card a{color:#ff2d55;transition:color .3s;font-weight:600}
+.info-card a:hover{color:#d4af37}
+
+/* ===== MAP ===== */
+.map-section{padding:0;position:relative;overflow:hidden}
+.map-section iframe{width:100%;height:500px;border:none;filter:grayscale(.5) contrast(1.2) brightness(0.8);transition:filter .5s ease-out}
+.map-section:hover iframe{filter:grayscale(0) brightness(1)}
+.map-overlay-text{position:absolute;top:0;left:0;width:100%;padding:30px;text-align:center;z-index:2;pointer-events:none}
+.map-overlay-text h3{font-family:'Orbitron',sans-serif;font-size:1.6rem;color:#d4af37;text-shadow:0 2px 20px rgba(0,0,0,.8);animation:neonGlow 4s infinite alternate 1s}
+
+/* ===== FOOTER ===== */
+.footer{background:rgba(5,5,8,.95);border-top:1px solid rgba(255,45,85,.1);padding:50px 5%;text-align:center;position:relative;z-index:1}
+.footer p{color:#888;font-size:.9rem;margin-top:10px}
+.footer a{color:#ff2d55;transition:color .3s}
+.footer a:hover{color:#d4af37}
+.footer-logo{font-family:'Russo One',sans-serif;font-size:clamp(1.8rem,4vw,2.5rem);background:linear-gradient(90deg,#ff2d55,#d4af37);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:15px;display:inline-block}
+
+/* ===== SCROLL ANIMATIONS ===== */
+.reveal{opacity:0;transform:translateY(60px);transition:all .8s cubic-bezier(.23,1,.32,1)}
+.reveal.active{opacity:1;transform:translateY(0)}
+.reveal-left{opacity:0;transform:translateX(-70px);transition:all .8s cubic-bezier(.23,1,.32,1)}
+.reveal-left.active{opacity:1;transform:translateX(0)}
+.reveal-right{opacity:0;transform:translateX(70px);transition:all .8s cubic-bezier(.23,1,.32,1)}
+.reveal-right.active{opacity:1;transform:translateX(0)}
+.reveal-scale{opacity:0;transform:scale(.85);transition:all .8s cubic-bezier(.23,1,.32,1)}
+.reveal-scale.active{opacity:1;transform:scale(1)}
+
+/* stagger */
+.stagger > *:nth-child(1){transition-delay:.1s}
+.stagger > *:nth-child(2){transition-delay:.2s}
+.stagger > *:nth-child(3){transition-delay:.3s}
+.stagger > *:nth-child(4){transition-delay:.4s}
+.stagger > *:nth-child(5){transition-delay:.5s}
+.stagger > *:nth-child(6){transition-delay:.6s}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1024px){
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  section{padding:120px 5% 80px}
+}
+@media(max-width:768px){
+  .navbar{padding:15px 5%}
+  .navbar.scrolled{padding:10px 5%}
+  .hero-content h1{font-size:clamp(2rem,6vw,3.5rem)}
+  .hero-content h1 span{font-size:clamp(1.5rem,6vw,2.3rem)}
+  .section-title h2{font-size:clamp(1.8rem,5vw,2.8rem)}
+  .section-title p{font-size:1rem}
+  .adv-grid,.services-grid,.assort-grid,.info-grid{grid-template-columns:1fr}
+  .service-card h3, .adv-card h3, .assort-card-body h3{font-size:1.4rem}
+  .map-section iframe{height:380px}
+  .footer-logo{font-size:2rem}
+}
+@media(max-width:480px){
+  .intro-content h1{font-size:clamp(2.5rem,10vw,4rem);letter-spacing:6px}
+  .intro-enter-btn{padding:15px 40px;font-size:.9rem;letter-spacing:3px}
+  .hero-cta{flex-direction:column;align-items:center;gap:15px}
+  .btn-primary,.btn-outline{width:100%;max-width:280px;padding:16px}
+  .lang-switcher{gap:6px}
+  .lang-btn{padding:4px 9px;font-size:.7rem}
+  .hamburger{gap:4px}
+  .hamburger span{width:24px;height:2.5px}
+  .mobile-menu a{font-size:1.5rem}
+}
+
+/* ===== KEYFRAME DEFINITIONS ===== */
+@keyframes pulseColor{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes flicker{5%,15%,25%,35%,45%,55%,65%,75%,85%,95%{opacity:1}10%,20%,30%,40%,50%,60%,70%,80%,90%,100%{opacity:0.7}}
+@keyframes fadeUpText{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUpBtn{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+@keyframes neonGlow{0%{text-shadow:0 0 5px rgba(212,175,55,.5),0 0 15px rgba(255,45,85,.3)}50%{text-shadow:0 0 10px rgba(212,175,55,.8),0 0 30px rgba(255,45,85,.6)}100%{text-shadow:0 0 5px rgba(212,175,55,.5),0 0 15px rgba(255,45,85,.3)}}
+@keyframes heroFadeIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@keyframes floatShape{0%,100%{transform:translate(0,0) rotate(0deg)}25%{transform:translate(40px,-60px) rotate(70deg)}50%{transform:translate(-30px,20px) rotate(160deg)}75%{transform:translate(20px,40px) rotate(250deg)}}
+@keyframes rotateBg{to{transform:rotate(360deg)}}
+
+</style>
+</head>
+<body>
+
+<!-- GROOVY CURSOR -->
+<div class="cursor-effect" id="cursorEffect"></div>
+
+<!-- Animated BG Canvas -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- ====== INTRO OVERLAY ====== -->
+<div class="intro-overlay" id="introOverlay">
+  <div class="intro-content">
+    <h1>DOWNTOWN CLUB</h1>
+    <p data-lang-cs="Pražská noc. Bez limitů." data-lang-en="Prague Night. Unleashed." data-lang-de="Prager Nacht. Entfesselt." data-lang-ru="Ночь Праги. Без границ.">Pražská noc. Bez limitů.</p>
+    <button class="intro-enter-btn" id="enterBtn" onclick="openPage()">
+      <span data-lang-cs="Vstupte" data-lang-en="Enter" data-lang-de="Eintreten" data-lang-ru="Войти">Vstoupit</span>
+    </button>
+  </div>
+</div>
+
+<!-- ====== NAVBAR ====== -->
+<nav class="navbar" id="navbar">
+  <a href="#hero" class="nav-logo">DOWNTOWN</a>
+  <div class="nav-links">
+    <a href="#hero"><span data-lang-cs="Úvod" data-lang-en="Home" data-lang-de="Start" data-lang-ru="Главная">Úvod</span></a>
+    <a href="#advantages"><span data-lang-cs="Proč my" data-lang-en="Why Us" data-lang-de="Warum Wir" data-lang-ru="Почему мы">Proč my</span></a>
+    <a href="#services"><span data-lang-cs="Služby" data-lang-en="Services" data-lang-de="Dienstleistungen" data-lang-ru="Услуги">Služby</span></a>
+    <a href="#assortment"><span data-lang-cs="Nápoje" data-lang-en="Drinks" data-lang-de="Getränke" data-lang-ru="Напитки">Nápoje</span></a>
+    <a href="#contact"><span data-lang-cs="Kontakt" data-lang-en="Contact" data-lang-de="Kontakt" data-lang-ru="Контакт">Kontakt</span></a>
+    <div class="lang-switcher">
+      <button class="lang-btn active" onclick="setLang('cs')">CZ</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('de')">DE</button>
+      <button class="lang-btn" onclick="setLang('ru')">RU</button>
+    </div>
+  </div>
+  <div class="hamburger" id="hamburger" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#hero" onclick="toggleMobile()"><span data-lang-cs="Úvod" data-lang-en="Home" data-lang-de="Start" data-lang-ru="Главная">Úvod</span></a>
+  <a href="#advantages" onclick="toggleMobile()"><span data-lang-cs="Proč my" data-lang-en="Why Us" data-lang-de="Warum Wir" data-lang-ru="Почему мы">Proč my</span></a>
+  <a href="#services" onclick="toggleMobile()"><span data-lang-cs="Služby" data-lang-en="Services" data-lang-de="Dienstleistungen" data-lang-ru="Услуги">Služby</span></a>
+  <a href="#assortment" onclick="toggleMobile()"><span data-lang-cs="Nápoje" data-lang-en="Drinks" data-lang-de="Getränke" data-lang-ru="Напитки">Nápoje</span></a>
+  <a href="#contact" onclick="toggleMobile()"><span data-lang-cs="Kontakt" data-lang-en="Contact" data-lang-de="Kontakt" data-lang-ru="Контакт">Kontakt</span></a>
+  <div class="mobile-lang">
+    <button class="lang-btn active" onclick="setLang('cs')">CZ</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('de')">DE</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+  </div>
+</div>
+
+<!-- ====== HERO ====== -->
+<section class="hero" id="hero">
+  <div class="float-shape"></div>
+  <div class="float-shape"></div>
+  <div class="float-shape"></div>
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <h1>
+      <span>DOWNTOWN CLUB</span>
+      <span data-lang-cs="Vaše centrum nočního života v Praze" data-lang-en="Your Center of Prague Nightlife" data-lang-de="Ihr Zentrum des Prager Nachtlebens" data-lang-ru="Ваш центр ночной жизни Праги" style="font-family:'Montserrat',sans-serif;font-size:clamp(1rem,3vw,2rem);-webkit-text-fill-color:#bbb;background:none;display:block;margin-top:10px;text-shadow:none;animation:none">Vaše centrum nočního života v Praze</span>
+    </h1>
+    <p data-lang-cs="Nejlepší hudba, nejlepší drinky a nejlepší atmosféra. Zažijte pražskou noc jako nikdy předtím." data-lang-en="The best music, the best drinks, and the best atmosphere. Experience Prague nightlife like never before." data-lang-de="Beste Musik, beste Drinks und beste Atmosphäre. Erleben Sie die Prager Nacht wie nie zuvor." data-lang-ru="Лучшая музыка, лучшие напитки и лучшая атмосфера. Ощутите пражскую ночь, как никогда раньше.">
+      Nejlepší hudba, nejlepší drinky a nejlepší atmosféra. Zažijte pražskou noc jako nikdy předtím.
+    </p>
+    <div class="hero-cta">
+      <a href="#services" class="btn-primary"><span data-lang-cs="Co nabízíme" data-lang-en="What We Offer" data-lang-de="Was Wir Bieten" data-lang-ru="Что мы предлагаем">Co nabízíme</span></a>
+      <a href="#contact" class="btn-outline"><span data-lang-cs="Rezervace" data-lang-en="Reservations" data-lang-de="Reservierungen" data-lang-ru="Бронирование">Rezervace</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ====== ADVANTAGES ===== -->
+<section class="advantages" id="advantages">
+  <div class="section-title">
+    <h2 data-lang-cs="Proč si vybrat Downtown?" data-lang-en="Why Choose Downtown?" data-lang-de="Warum Downtown wählen?" data-lang-ru="Почему Downtown?">Proč si vybrat Downtown?</h2>
+    <p data-lang-cs="Dynamické prostředí, světová hudba a exkluzivní servis." data-lang-en="Dynamic environment, world-class music, and exclusive service." data-lang-de="Dynamisches Umfeld, Weltklasse-Musik und exklusiver Service." data-lang-ru="Динамичная обстановка, мировая музыка и эксклюзивный сервис." data-set-lang="cs">Dynamické prostředí, světová hudba a exkluzivní servis.</p>
+    <div class="line"></div>
+  </div>
+  <div class="adv-grid stagger">
+    <div class="adv-card reveal-scale">
+      <div class="icon">🎵</div>
+      <h3 data-lang-cs="Top DJs & Hudba" data-lang-en="Top DJs & Music" data-lang-de="Top DJs & Musik" data-lang-ru="Лучшие DJ и музыка">Top DJs & Hudba</h3>
+      <p data-lang-cs="Každý večer nejlepší světoví Djs hrající hity od house, techno po RnB. Taneční parket nikdy nespí." data-lang-en="Every night, top DJs spin hits from house, techno to RnB. The dance floor never sleeps." data-lang-de="Jeden Abend spielen die besten DJs der Welt Hits von House, Techno bis RnB. Die Tanzfläche schläft nie." data-lang-ru="Каждый вечер лучшие мировые DJ играют хиты от хаус, техно до RnB. Танцпол никогда не спит."/>
+    </div>
+    <div class="adv-card reveal-scale">
+      <div class="icon">✨</div>
+      <h3 data-lang-cs="Energetická atmosféra" data-lang-en="Energetic Atmosphere" data-lang-de="Energische Atmosphäre" data-lang-ru="Энергичная атмосфера">Energetická atmosféra</h3>
+      <p data-lang-cs="Speciální světelné efekty, dynamické vizualizace a pulzující energie klubu vás pohltí." data-lang-en="Special lighting effects, dynamic visualizations, and the pulsating energy of the club will captivate you." data-lang-de="Spezielle Lichteffekte, dynamische Visualisierungen und die pulsierende Energie des Clubs werden Sie fesseln." data-lang-ru="Специальные световые эффекты, динамические визуализации и пульсирующая энергия клуба поглотят вас."/>
+    </div>
+    <div class="adv-card reveal-scale">
+      <div class="icon">🥂</div>
+      <h3 data-lang-cs="Kvalitní nápoje" data-lang-en="Quality Drinks" data-lang-de="Qualitätsgetränke" data-lang-ru="Качественные напитки">Kvalitní nápoje</h3>
+      <p data-lang-cs="Rozsáhlý výběr prémiových koktejlů, šampaňského a nejlepšího alkoholu." data-lang-en="Extensive selection of premium cocktails, champagne, and top-shelf spirits." data-lang-de="Große Auswahl an Premium-Cocktails, Champagner und den besten Spirituosen." data-lang-ru="Обширный выбор премиальных коктейлей, шампанского и лучшего алкоголя."/>
+    </div>
+    <div class="adv-card reveal-scale">
+      <div class="icon">⭐</div>
+      <h3 data-lang-cs="VIP zóna a servis" data-lang-en="VIP Zone & Service" data-lang-de="VIP-Zone & Service" data-lang-ru="VIP зона и сервис">VIP zóna a servis</h3>
+      <p data-lang-cs="Diskrétní VIP lounge pro soukromé oslavy a nezapomenutelné zážitky s osobním komorníkem." data-lang-en="Discreet VIP lounge for private celebrations and unforgettable experiences with a personal butler." data-lang-de="Diskrete VIP-Lounge für private Feiern und unvergessliche Erlebnisse mit persönlichem Butler." data-lang-ru="Уединенный VIP-лаундж для частных праздников и незабываемых впечатлений с личным дворецким."/>
+    </div>
+    <div class="adv-card reveal-scale">
+      <div class="icon">📍</div>
+      <h3 data-lang-cs="Centrální poloha" data-lang-en="Central Location" data-lang-de="Zentrale Lage" data-lang-ru="Центральное расположение">Centrální poloha</h3>
+      <p data-lang-cs="Nacházíme se v samém srdci Prahy na ulici Na Příkopě, snadno dostupný z jakéhokoli místa." data-lang-en="Located in the very heart of Prague on Na Příkopě street, easily accessible from anywhere." data-lang-de="Direkt im Herzen Prags in der Na Příkopě-Straße gelegen, von überall leicht erreichbar." data-lang-ru="Расположены в самом сердце Праги на улице На Прикопе, легко доступный из любой точки."/>
+    </div>
+    <div class="adv-card reveal-scale">
+      <div class="icon">👥</div>
+      <h3 data-lang-cs="Mix lidí" data-lang-en="Mix of People" data-lang-de="Leute-Mix" data-lang-ru="Смешение людей">Mix lidí</h3>
+      <p data-lang-cs="Přátelská a otevřená komunita. Místo, kde se setkává to nejlepší z Prahy." data-lang-en="A friendly and open community. A place where the best of Prague meets." data-lang-de="Eine freundliche und offene Gemeinschaft. Ein Ort, an dem sich das Beste Prags trifft." data-lang-ru="Дружелюбное и открытое сообщество. Место, где встречается лучшее из Праги."/>
+    </div>
+  </div>
+</section>
+
+<!-- ====== SERVICES ===== -->
+<section class="services" id="services">
+  <div class="section-title">
+    <h2 data-lang-cs="Co můžeme nabídnout" data-lang-en="What We Can Offer" data-lang-de="Was Wir Anbieten Können" data-lang-ru="Что мы можем предложить">Co můžeme nabídnout</h2>
+    <p data-lang-cs="Od taneční hudby po prémiové zážitky." data-lang-en="From dance music to premium experiences." data-lang-de="Von Tanzmusik bis zu Premium-Erlebnissen." data-lang-ru="От танцевальной музыки до премиальных впечатлений."/>
+    <div class="line"></div>
+  </div>
+  <div class="services-grid stagger">
+    <div class="service-card reveal-left">
+      <div class="service-card-inner"></div>
+      <div class="service-card-bg"></div>
+      <span class="num">01</span>
+      <div class="service-card-content">
+        <div class="service-icon">🎧</div>
+        <h3 data-lang-cs="Noc plná hudby" data-lang-en="Night Full of Music" data-lang-de="Nacht voller Musik" data-lang-ru="Ночь, полная музыки">Noc plná hudby</h3>
+        <p data-lang-cs="Naši rezidentní a hostující DJs vám zaručí nonstop taneční zábavu s nejnovějšími i klasickými hity." data-lang-en="Our resident and guest DJs guarantee you non-stop dance fun with the latest and classic hits." data-lang-de="Unsere Residents und Gast-DJs garantieren Ihnen nonstop Tanzspaß mit den neuesten und klassischen Hits." data-lang-ru="Наши резиденты и приглашенные DJ гарантируют вам непрерывные танцевальные развлечения с последними и классическими хитами."/>
+      </div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-card-inner"></div>
+      <div class="service-card-bg"></div>
+      <span class="num">02</span>
+      <div class="service-card-content">
+        <div class="service-icon">💡</div>
+        <h3 data-lang-cs="Unikátní osvětlení" data-lang-en="Unique Lighting" data-lang-de="Einzigartige Beleuchtung" data-lang-ru="Уникальное освещение">Unikátní osvětlení</h3>
+        <p data-lang-cs="Moderní světelná show a speciální efekty vytvářejí pulzující atmosféru, která vás vtáhne do děje." data-lang-en="Modern light shows and special effects create a pulsating atmosphere that draws you into the action." data-lang-de="Moderne Lichtshows und Spezialeffekte schaffen eine pulsierende Atmosphäre, die Sie in die Action zieht." data-lang-ru="Современное световое шоу и спецэффекты создают пульсирующую атмосферу, которая втягивает вас в происходящее."/>
+      </div>
+    </div>
+    <div class="service-card reveal-right">
+      <div class="service-card-inner"></div>
+      <div class="service-card-bg"></div>
+      <span class="num">03</span>
+      <div class="service-card-content">
+        <div class="service-icon">🍾</div>
+        <h3 data-lang-cs="Šampaňské a VIP servis" data-lang-en="Champagne & VIP Service" data-lang-de="Champagner & VIP-Service" data-lang-ru="Шампанское и VIP сервис">Šampaňské a VIP servis</h3>
+        <p data-lang-cs="Dopřejte si luxus s lahví prémiového šampaňského a osobním servis v naší VIP zóně." data-lang-en="Indulge in luxury with a bottle of premium champagne and personal service in our VIP zone." data-lang-de="Gönnen Sie sich Luxus mit einer Flasche Premium-Champagner und persönlichem Service in unserer VIP-Zone." data-lang-ru="Побалуйте себя роскошью с бутылкой премиального шампанского и персональным сервисом в нашей VIP-зоне."/>
+      </div>
+    </div>
+    <div class="service-card reveal-left">
+      <div class="service-card-inner"></div>
+      <div class="service-card-bg"></div>
+      <span class="num">04</span>
+      <div class="service-card-content">
+        <div class="service-icon">🥃</div>
+        <h3 data-lang-cs="Mistrovské koktejly" data-lang-en="Master Cocktails" data-lang-de="Meister-Cocktails" data-lang-ru="Мастерские коктейли">Mistrovské koktejly</h3>
+        <p data-lang-cs="Naši barmani míchají originální a klasické koktejly s nejlepšími ingrediencemi." data-lang-en="Our bartenders mix original and classic cocktails with the finest ingredients." data-lang-de="Unsere Barkeeper mixen originelle und klassische Cocktails mit den besten Zutaten." data-lang-ru="Наши бармены смешивают оригинальные и классические коктейли из лучших ингредиентов."/>
+      </div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-card-inner"></div>
+      <div class="service-card-bg"></div>
+      <span class="num">05</span>
+      <div class="service-card-content">
+        <div class="service-icon">🔒</div>
+        <h3 data-lang-cs="Bezpečné prostředí" data-lang-en="Secure Environment" data-lang-de="Sichere Umgebung" data-lang-ru="Безопасная среда">Bezpečné prostředí</h3>
+        <p data-lang-cs="Vaše bezpečnost a pohodlí jsou naší prioritou. Profesionální ochranka a diskrétní atmosféra." data-lang-en="Your safety and comfort are our priority. Professional security and a discreet atmosphere." data-lang-de="Ihre Sicherheit und Ihr Komfort sind unsere Priorität. Professionelle Sicherheit und diskrete Atmosphäre." data-lang-ru="Ваша безопасность и комфорт - наш приоритет. Профессиональная охрана и дискретная атмосфера."/>
+      </div>
+    </div>
+    <div class="service-card reveal-right">
+      <div class="service-card-inner"></div>
+      <div class="service-card-bg"></div>
+      <span class="num">06</span>
+      <div class="service-card-content">
+        <div class="service-icon">🗓️</div>
+        <h3 data-lang-cs="Soukromé akce" data-lang-en="Private Events" data-lang-de="Private Veranstaltungen" data-lang-ru="Частные мероприятия">Soukromé akce</h3>
+        <p data-lang-cs="Pronájem klubu nebo částí pro firemní večírky, narozeniny a speciální události." data-lang-en="Club or venue rental for corporate parties, birthdays, and special events." data-lang-de="Anmietung des Clubs oder von Teilen davon für Firmenfeiern, Geburtstage und Sonderveranstaltungen." data-lang-ru="Аренда клуба или его частей для корпоративных вечеринок, дней рождения и специальных мероприятий."/>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ASSORTMENT ===== -->
+<section class="assortment" id="assortment">
+  <div class="section-title">
+    <h2 data-lang-cs="Nabídka nápojů" data-lang-en="Drink Menu" data-lang-de="Getränkekarte" data-lang-ru="Меню напитков">Nabídka nápojů</h2>
+    <p data-lang-cs="Od klasiky po avantgardu, naše barové umění nezná hranic." data-lang-en="From classics to avant-garde, our bar art knows no bounds." data-lang-de="Von Klassikern bis zur Avantgarde, unsere Barkunst kennt keine Grenzen." data-lang-ru="От классики до авангарда, наше барное искусство не знает границ."/>
+    <div class="line"></div>
+  </div>
+  <div class="assort-grid stagger">
+    <div class="assort-card reveal-scale">
+      <div class="assort-card-img">🍸</div>
+      <div class="assort-card-body">
+        <h3 data-lang-cs="Signature Koktejly" data-lang-en="Signature Cocktails" data-lang-de="Signature Cocktails" data-lang-ru="Авторские коктейли">Signature Koktejly</h3>
+        <p data-lang-cs="Originální mixy, které jinde nenajdete. Kombinace světových chutí s pražským šarmem." data-lang-en="Original mixes you won't find elsewhere. A combination of world flavors with Prague charm." data-lang-de="Originale Mixe, die Sie sonst nirgends finden. Eine Kombination aus Weltgeschmäckern mit Prager Charme." data-lang-ru="Оригинальные миксы, которые вы нигде больше не найдете. Комбинация мировых вкусов с пражским шармом."/>
+      </div>
+    </div>
+    <div class="assort-card reveal-scale">
+      <div class="assort-card-img">🍾</div>
+      <div class="assort-card-body">
+        <h3 data-lang-cs="Šampaňské & Bublinky" data-lang-en="Champagne & Bubbly" data-lang-de="Champagner & Sprudel" data-lang-ru="Шампанское и игристые">Šampaňské & Bublinky</h3>
+        <p data-lang-cs="Bohatý výběr prémiových šampaňských a sektů pro vaše speciální přípitky." data-lang-en="A rich selection of premium champagnes and sparkling wines for your special toasts." data-lang-de="Reiche Auswahl an Premium-Champagnern und Sekten für Ihre besonderen Anstoßen." data-lang-ru="Богатый выбор премиального шампанского и игристых вин для ваших особых тостов."/>
+      </div>
+    </div>
+    <div class="assort-card reveal-scale">
+      <div class="assort-card-img">🥃</div>
+      <div class="assort-card-body">
+        <h3 data-lang-cs="Prémiové destiláty" data-lang-en="Premium Spirits" data-lang-de="Premium-Spirituosen" data-lang-ru="Премиальные спиртные напитки">Prémiové destiláty</h3>
+        <p data-lang-cs="Whisky, rum, gin, vodka a další světové destiláty pro znalce." data-lang-en="Whisky, rum, gin, vodka and other world spirits for connoisseurs." data-lang-de="Whisky, Rum, Gin, Wodka und andere Welt-Spirituosen für Kenner." data-lang-ru="Виски, ром, джин, водка и другие мировые спиртные напитки для ценителей."/>
+      </div>
+    </div>
+    <div class="assort-card reveal-scale">
+      <div class="assort-card-img">🍷</div>
+      <div class="assort-card-body">
+        <h3 data-lang-cs="Víno" data-lang-en="Wine" data-lang-de="Wein" data-lang-ru="Вино">Víno</h3>
+        <p data-lang-cs="Pečlivě vybraná kolekce vín z Evropy i Nového světa." data-lang-en="A carefully selected collection of wines from Europe and the New World." data-lang-de="Sorgfältig ausgewählte Weinkollektion aus Europa und der Neuen Welt." data-lang-ru="Тщательно подобранная коллекция вин из Европы и Нового Света."/>
+      </div>
+    </div>
+    <div class="assort-card reveal-scale">
+      <div class="assort-card-img">🍹</div>
+      <div class="assort-card-body">
+        <h3 data-lang-cs="Nealko & Džusy" data-lang-en="Non-Alc & Juices" data-lang-de="Alkoholfrei & Säfte" data-lang-ru="Безалкогольные напитки и соки">Nealko & Džusy</h3>
+        <p data-lang-cs="Osvěžující nealkoholické koktejly, čerstvé džusy a prémiové nápoje." data-lang-en="Refreshing non-alcoholic cocktails, fresh juices, and premium beverages." data-lang-de="Erfrischende alkoholfreie Cocktails, frische Säfte und Premium-Getränke." data-lang-ru="Освежающие безалкогольные коктейли, свежевыжатые соки и премиальные напитки."/>
+      </div>
+    </div>
+    <div class="assort-card reveal-scale">
+      <div class="assort-card-img">⚡</div>
+      <div class="assort-card-body">
+        <h3 data-lang-cs="Energetické Drinky" data-lang-en="Energy Drinks" data-lang-de="Energy Drinks" data-lang-ru="Энергетические напитки">Energetické Drinky</h3>
+        <p data-lang-cs="Udržte krok s nocí pomocí naší nabídky kvalitních energetických nápojů." data-lang-en="Keep up with the night with our selection of quality energy drinks." data-lang-de="Halten Sie mit unserem Angebot an Qualitäts-Energydrinks mit der Nacht Schritt." data-lang-ru="Поддерживайте ритм ночи с нашим выбором качественных энергетических напитков."/>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONTACT / INFO ===== -->
+<section class="info-section" id="contact">
+  <div class="section-title">
+    <h2 data-lang-cs="Kontakt & Rezervace" data-lang-en="Contact & Reservations" data-lang-de="Kontakt & Reservierungen" data-lang-ru="Контакт и бронирование">Kontakt & Rezervace</h2>
+    <p data-lang-cs="Zarezervujte si svůj stůl nebo nás kontaktujte pro speciální akce." data-lang-en="Book your table or contact us for special events." data-lang-de="Reservieren Sie Ihren Tisch oder kontaktieren Sie uns für Sonderveranstaltungen." data-lang-ru="Забронируйте столик или свяжитесь с нами для специальных мероприятий."/>
+    <div class="line"></div>
+  </div>
+  <div class="info-grid stagger">
+    <div class="info-card reveal-left">
+      <h3>📍 <span data-lang-cs="Adresa" data-lang-en="Address" data-lang-de="Adresse" data-lang-ru="Адрес">Adresa</span></h3>
+      <p>Na Příkopě 321/2 <br> 110 00 Praha 1 – Staré Město<br>Česká republika</p>
+    </div>
+    <div class="info-card reveal">
+      <h3>📞 <span data-lang-cs="Telefon" data-lang-en="Phone" data-lang-de="Telefon" data-lang-ru="Телефон">Telefon</span></h3>
+      <p><a href="tel:+420777215215">+420 777 215 215</a></p>
+      <h3>✉️ <span data-lang-cs="Email" data-lang-en="Email" data-lang-de="E-Mail" data-lang-ru="Email">Email</span></h3>
+      <p><a href="mailto:reservations@downtownclub.cz">reservations@downtownclub.cz</a></p>
+    </div>
+    <div class="info-card reveal-right">
+      <h3>⏰ <span data-lang-cs="Otevírací doba" data-lang-en="Opening Hours" data-lang-de="Öffnungszeiten" data-lang-ru="Часы работы">Otevírací doba</span></h3>
+      <p>
+        <span data-lang-cs="Středa – Sobota" data-lang-en="Wednesday – Saturday" data-lang-de="Mittwoch – Samstag" data-lang-ru="Среда – Суббота">Středa – Sobota</span><br>
+        <strong>22:00 – 06:00</strong><br>
+        <span data-lang-cs="(Ostatní dny dle speciálních akcí)" data-lang-en="(Other days based on special events)" data-lang-de="(Andere Tage nach Sonderveranstaltungen)" data-lang-ru="(Другие дни по специальным мероприятиям)">(Ostatní dny dle speciálních akcí)</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MAP ===== -->
+<section class="map-section">
+  <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2560.640158750353!2d14.444693012356057!3d50.08627107340086!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b94984599d413%3A0xafb39e03afff847c!2sDowntown%20Club!5e0!3m2!1sen!2scz!4v1700000000000!5m2!1sen!2scz" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  <div class="map-overlay-text">
+    <h3 data-lang-cs="Jsme tady pro vás" data-lang-en="We are here for you" data-lang-de="Wir sind für Sie da" data-lang-ru="Мы здесь для вас">Jsme tady pro vás</h3>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="footer-logo">DOWNTOWN CLUB</div>
+  <p>© 2024 Downtown Club Prague. <span data-lang-cs="Všechna práva vyhrazena." data-lang-en="All rights reserved." data-lang-de="Alle Rechte vorbehalten." data-lang-ru="Все права защищены.">Všechna práva vyhrazena.</span></p>
+  <p style="font-size:.75rem;color:#555">Na Příkopě 321/2, 110 00 Praha 1</p>
+</footer>
+
+<script>
+/* ===== BACKGROUND CANVAS PARTICLES ===== */
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let mousePos = {x: 0, y: 0};
+let cursorGlow = document.getElementById('cursorEffect');
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function setMousePos(e) {
+  mousePos.x = e.clientX;
+  mousePos.y = e.clientY;
+  cursorGlow.style.left = e.clientX + 'px';
+  cursorGlow.style.top = e.clientY + 'px';
+  cursorGlow.classList.add('visible');
+}
+document.addEventListener('mousemove', setMousePos);
+document.addEventListener('mouseout', () => cursorGlow.classList.remove('visible'));
+
+
+class Particle {
+  constructor() {
+    this.reset();
+  }
+  reset() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.size = Math.random() * 3 + 1;
+    this.speedX = (Math.random() - 0.5) * 0.3;
+    this.speedY = (Math.random() - 0.5) * 0.3;
+    this.opacity = Math.random() * 0.4 + 0.1;
+    this.color = Math.random() > 0.5 ? '#ff2d55' : '#d4af37';
+  }
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    // Bounce off edges
+    if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+    if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+
+    // Check proximity to mouse
+    const dx = this.x - mousePos.x;
+    const dy = this.y - mousePos.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < 150) {
+      const force = (150 - dist) / 150; // Normalized force
+      this.speedX += (this.x - mousePos.x) * force * 0.02;
+      this.speedY += (this.y - mousePos.y) * force * 0.02;
+    }
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = `${this.color},${this.opacity}`;
+    ctx.shadowBlur = this.size * 3;
+    ctx.shadowColor = this.color;
+    ctx.fill();
+  }
+}
+
+for (let i = 0; i < 100; i++) {
+  particles.push(new Particle());
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach((p, i) => {
+    p.update();
+    p.draw();
+
+    // Connect nearby particles
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = p.x - particles[j].x;
+      const dy = p.y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 100) {
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(255, 45, 85, ${0.08 * (1 - dist / 100)})`;
+        ctx.lineWidth = 0.7;
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.stroke();
+      }
+    }
+  });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+
+/* ===== OPENING ANIMATION ===== */
+const introOverlay = document.getElementById('introOverlay');
+const enterBtn = document.getElementById('enterBtn');
+
+function openPage() {
+  introOverlay.style.transition = 'opacity 1s ease-out';
+  introOverlay.style.opacity = '0';
+  setTimeout(() => {
+    introOverlay.style.display = 'none';
+    document.body.style.overflow = 'auto'; // Enable scrolling after intro
+    canvas.style.opacity = '0.6'; // Make background visible
+  }, 1000);
+}
+document.body.style.overflow = 'hidden'; // Prevent scrolling during intro
+
+
+/* ===== NAVBAR SCROLL ===== */
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  if (window.scrollY > 50) {
+    nav.classList.add('scrolled');
+  } else {
+    nav.classList.remove('scrolled');
+  }
+});
+
+/* ===== MOBILE MENU ===== */
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+function toggleMobile() {
+  hamburger.classList.toggle('active');
+  mobileMenu.classList.toggle('active');
+}
+
+/* ===== SCROLL REVEAL ===== */
+function revealOnScroll() {
+  const reveals = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
+  const triggerPoint = window.innerHeight * 0.9; // Adjust this value to control when elements appear
+
+  reveals.forEach((el, index) => {
+    const elementTop = el.getBoundingClientRect().top;
+    if (elementTop < triggerPoint) {
+      el.classList.add('active');
+    }
+  });
+}
+window.addEventListener('scroll', revealOnScroll);
+window.addEventListener('load', revealOnScroll); // Run once on load
+
+/* ===== LANGUAGE SWITCHER ===== */
+let currentLang = 'cs'; // Default language
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('[data-lang-cs], [data-lang-en], [data-lang-de], [data-lang-ru]').forEach(el => {
+    const langAttribute = el.getAttribute(`data-lang-${lang}`);
+    if (langAttribute) {
+      el.textContent = langAttribute;
+    } else {
+      // Fallback for other attributes if the specific one doesn't exist (e.g., using CS as fallback)
+      el.textContent = el.getAttribute('data-lang-cs') || el.textContent;
+    }
+  });
+
+  // Update active button class
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.remove('active');
+    if (btn.textContent.trim().toLowerCase() === lang) {
+      btn.classList.add('active');
+    }
+  });
+  // Set HTML lang attribute
+  document.documentElement.lang = lang === 'cs' ? 'cs' : lang === 'en' ? 'en' : lang === 'de' ? 'de' : 'ru';
+}
+
+// Set initial language on load (e.g., based on browser settings if possible, or default to CS)
+setLang('cs'); // Set to Czech by default
+
+/* ===== SMOOTH ANCHOR SCROLLING ===== */
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function (e) {
+    e.preventDefault();
+
+    const targetId = this.getAttribute('href');
+    const targetElement = document.querySelector(targetId);
+
+    if (targetElement) {
+      targetElement.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start' // Scrolls to the top of the element
+      });
+
+      // Close mobile menu if open
+      if (mobileMenu.classList.contains('active')) {
+        toggleMobile();
+      }
+    }
+  });
+});
+</script>
+</body>
+</html>
+```
